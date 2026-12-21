@@ -1452,19 +1452,36 @@ buildTouchHud = function(parent)
 	lookArea.Parent = active
 
 	local lookInput = nil
+	local lookLastPos = nil
 	lookArea.InputBegan:Connect(function(input)
 		if FreecamActive and isPointer(input) then
 			lookInput = input
+			lookLastPos = input.Position
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input)
-		if lookInput ~= nil and samePointer(input, lookInput) and isPointerMove(input) then
-			local d = input.Delta
-			Virtual.look = Virtual.look + Vector2.new(d.X, d.Y)
+		if FreecamActive and lookInput ~= nil and lookLastPos ~= nil
+			and samePointer(input, lookInput) and isPointerMove(input) then
+			local pos = input.Position
+			local dx = pos.X - lookLastPos.X
+			local dy = pos.Y - lookLastPos.Y
+			lookLastPos = pos
+			local mag = math.sqrt(dx * dx + dy * dy)
+			if mag > 0 then
+				if mag > 180 then
+					local k = 180 / mag
+					dx = dx * k
+					dy = dy * k
+				end
+				Virtual.look = Virtual.look + Vector2.new(dx, dy)
+			end
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if lookInput == input then lookInput = nil end
+		if lookInput == input then
+			lookInput = nil
+			lookLastPos = nil
+		end
 	end)
 
 	-- everything that is hidden while the settings overlay is open
@@ -1526,7 +1543,7 @@ buildTouchHud = function(parent)
 		updateStick(input.Position)
 	end)
 	UserInputService.InputChanged:Connect(function(input)
-		if stickInput ~= nil and samePointer(input, stickInput) and isPointerMove(input) then
+		if FreecamActive and stickInput ~= nil and samePointer(input, stickInput) and isPointerMove(input) then
 			updateStick(input.Position)
 		end
 	end)
@@ -1952,6 +1969,12 @@ end
 end -- FFlagUserPlayerScriptsRefactor4
 
 local function StepFreecam(dt)
+	-- keep the default camera controller fully out of the way while the freecam owns the camera
+	if Camera.CameraType ~= Enum.CameraType.Scriptable then
+		pcall(function()
+			Camera.CameraType = Enum.CameraType.Scriptable
+		end)
+	end
 	Input.ModeControl(dt)
 
 	local movement  = movementSpring:Update(dt, Input.Movement())
@@ -2119,7 +2142,7 @@ do
 		Camera.FieldOfView = 70
 
 		cameraType = Camera.CameraType
-		Camera.CameraType = Enum.CameraType.Custom
+		Camera.CameraType = Enum.CameraType.Scriptable
 
 		cameraCFrame = Camera.CFrame
 		cameraFocus = Camera.Focus
@@ -2340,7 +2363,7 @@ local function StartFreecam()
 		def.set(e)
 	end
 
-	RunService:BindToRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam)
+	RunService:BindToRenderStep("Freecam", Enum.RenderPriority.Camera.Value + 1, StepFreecam)
 	Input.StartCapture()
 	FreecamActive = true
 end
