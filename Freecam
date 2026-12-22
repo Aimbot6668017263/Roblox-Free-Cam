@@ -1576,11 +1576,11 @@ buildTouchHud = function(parent)
 	fovPlus.TextSize = 26
 	tiltLeft.TextSize = 18
 	tiltRight.TextSize = 18
-	bindHold(fovMinus, function() Virtual.fov = -0.2 end, function()
-		if Virtual.fov < 0 then Virtual.fov = 0 end
-	end)
-	bindHold(fovPlus, function() Virtual.fov = 0.2 end, function()
+	bindHold(fovMinus, function() Virtual.fov = 0.2 end, function()
 		if Virtual.fov > 0 then Virtual.fov = 0 end
+	end)
+	bindHold(fovPlus, function() Virtual.fov = -0.2 end, function()
+		if Virtual.fov < 0 then Virtual.fov = 0 end
 	end)
 	bindHold(tiltLeft, function() Virtual.roll = -0.6 end, function()
 		if Virtual.roll < 0 then Virtual.roll = 0 end
