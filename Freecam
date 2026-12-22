@@ -1368,9 +1368,12 @@ buildTouchHud = function(parent)
 	hud.Parent = parent
 
 	local function addCorner(inst, radius)
-		local corner = Instance.new("UICorner")
+		local corner = inst:FindFirstChildOfClass("UICorner")
+		if not corner then
+			corner = Instance.new("UICorner")
+			corner.Parent = inst
+		end
 		corner.CornerRadius = radius or UDim.new(0, 12)
-		corner.Parent = inst
 		return corner
 	end
 
@@ -1495,13 +1498,13 @@ buildTouchHud = function(parent)
 	controls.Parent = active
 
 	-- movement stick (bottom-left)
-	local STICK_SIZE = 150
-	local stick = makeButton(controls, "MoveStick", "MOVER", UDim2.fromOffset(STICK_SIZE, STICK_SIZE), UDim2.new(0, 26, 1, -34), Vector2.new(0, 1), 6)
+	local STICK_SIZE = 310
+	local stick = makeButton(controls, "MoveStick", "MOVER", UDim2.fromOffset(STICK_SIZE, STICK_SIZE), UDim2.new(0, -4, 1, 0), Vector2.new(0, 1), 6)
 	stick.TextSize = 11
 	stick.TextColor3 = Color3.fromRGB(150, 155, 170)
 	stick.BackgroundTransparency = 0.55
 	stick.AutoButtonColor = false
-	addCorner(stick, UDim.new(1, 0))
+	addCorner(stick, UDim.new(0, 8))
 
 	local knob = Instance.new("Frame")
 	knob.Name = "Knob"
@@ -1552,8 +1555,8 @@ buildTouchHud = function(parent)
 	end)
 
 	-- elevate buttons (next to the stick)
-	local elevUp = makeButton(controls, "ElevateUp", "\xE2\x96\xB2", UDim2.fromOffset(52, 52), UDim2.new(0, 186, 1, -112), Vector2.new(0, 0.5), 6)
-	local elevDown = makeButton(controls, "ElevateDown", "\xE2\x96\xBC", UDim2.fromOffset(52, 52), UDim2.new(0, 186, 1, -54), Vector2.new(0, 0.5), 6)
+	local elevUp = makeButton(controls, "ElevateUp", "\xE2\x96\xB2", UDim2.fromOffset(125, 130), UDim2.new(0, 905, 1, -250), Vector2.new(0, 0.5), 6)
+	local elevDown = makeButton(controls, "ElevateDown", "\xE2\x96\xBC", UDim2.fromOffset(125, 130), UDim2.new(0, 905, 1, -90), Vector2.new(0, 0.5), 6)
 	elevUp.TextSize = 22
 	elevDown.TextSize = 22
 	bindHold(elevUp, function() Virtual.elevate = 1 end, function()
@@ -1564,11 +1567,11 @@ buildTouchHud = function(parent)
 	end)
 
 	-- FOV / tilt buttons + settings button (bottom-right)
-	local btnSize = UDim2.fromOffset(52, 52)
-	local fovMinus = makeButton(controls, "FovMinus", "-", btnSize, UDim2.new(1, -152, 1, -54), Vector2.new(0.5, 0.5), 12)
-	local fovPlus = makeButton(controls, "FovPlus", "+", btnSize, UDim2.new(1, -92, 1, -54), Vector2.new(0.5, 0.5), 12)
-	local tiltLeft = makeButton(controls, "TiltLeft", "\xE2\x97\x80", btnSize, UDim2.new(1, -152, 1, -112), Vector2.new(0.5, 0.5), 12)
-	local tiltRight = makeButton(controls, "TiltRight", "\xE2\x96\xB6", btnSize, UDim2.new(1, -92, 1, -112), Vector2.new(0.5, 0.5), 12)
+	local btnSize = UDim2.fromOffset(105, 110)
+	local fovMinus = makeButton(controls, "FovMinus", "-", btnSize, UDim2.new(1, -175, 1, -60), Vector2.new(0.5, 0.5), 12)
+	local fovPlus = makeButton(controls, "FovPlus", "+", btnSize, UDim2.new(1, -60, 1, -60), Vector2.new(0.5, 0.5), 12)
+	local tiltLeft = makeButton(controls, "TiltLeft", "\xE2\x97\x80", btnSize, UDim2.new(1, -175, 1, -180), Vector2.new(0.5, 0.5), 12)
+	local tiltRight = makeButton(controls, "TiltRight", "\xE2\x96\xB6", btnSize, UDim2.new(1, -60, 1, -180), Vector2.new(0.5, 0.5), 12)
 	fovMinus.TextSize = 26
 	fovPlus.TextSize = 26
 	tiltLeft.TextSize = 18
@@ -1586,7 +1589,7 @@ buildTouchHud = function(parent)
 		if Virtual.roll > 0 then Virtual.roll = 0 end
 	end)
 
-	local settingsButton = makeButton(controls, "SettingsButton", "SET", UDim2.fromOffset(56, 56), UDim2.new(1, -46, 1, -86), Vector2.new(0.5, 0.5), 12)
+	local settingsButton = makeButton(controls, "SettingsButton", "SET", UDim2.fromOffset(105, 110), UDim2.new(1, -65, 1, -350), Vector2.new(0.5, 0.5), 12)
 	settingsButton.TextSize = 13
 	settingsButton.Activated:Connect(function()
 		if FreecamActive and Input.ModeToggle then
@@ -1618,15 +1621,15 @@ buildTouchHud = function(parent)
 	modePad.ZIndex = 2
 	modePad.Parent = active
 
-	local function makePadButton(name, text, xOffset)
-		local b = makeButton(modePad, name, text, UDim2.fromOffset(52, 52), UDim2.new(0, xOffset, 1, -58), Vector2.new(0.5, 0.5), 13)
+	local function makePadButton(name, text, pos)
+		local b = makeButton(modePad, name, text, UDim2.fromOffset(105, 110), pos, Vector2.new(0.5, 0.5), 13)
 		b.TextSize = 20
 		return b
 	end
-	local modeLeft = makePadButton("ModeLeft", "\xE2\x97\x80", 78)
-	local modeBack = makePadButton("ModeBack", "\xE2\x96\xB2", 136)
-	local modeNext = makePadButton("ModeNext", "\xE2\x96\xBC", 194)
-	local modeRight = makePadButton("ModeRight", "\xE2\x96\xB6", 252)
+	local modeLeft = makePadButton("ModeLeft", "\xE2\x97\x80", UDim2.new(0, 75, 1, -200))
+	local modeBack = makePadButton("ModeBack", "\xE2\x96\xB2", UDim2.new(0, 180, 1, -300))
+	local modeNext = makePadButton("ModeNext", "\xE2\x96\xBC", UDim2.new(0, 180, 1, -90))
+	local modeRight = makePadButton("ModeRight", "\xE2\x96\xB6", UDim2.new(0, 285, 1, -200))
 
 	modeBack.Activated:Connect(function()
 		if FreecamActive and Input.ModeToggle then Input.ModeToggle(true) end
@@ -1649,7 +1652,7 @@ buildTouchHud = function(parent)
 		Virtual.modeAxis = 0
 	end)
 
-	local modeClose = makeButton(modePad, "ModeClose", "X", UDim2.fromOffset(48, 56), UDim2.new(1, -98, 0, 74), Vector2.new(1, 0), 13)
+	local modeClose = makeButton(modePad, "ModeClose", "X", UDim2.fromOffset(105, 110), UDim2.new(1, -128, 0, 76), Vector2.new(1, 0), 13)
 	modeClose.TextSize = 20
 	modeClose.Activated:Connect(function()
 		Input.CloseMode()
@@ -1665,12 +1668,12 @@ buildTouchHud = function(parent)
 	padHint.TextSize = 12
 	padHint.TextXAlignment = Enum.TextXAlignment.Left
 	padHint.Size = UDim2.new(0, 340, 0, 18)
-	padHint.Position = UDim2.new(0, 12, 1, -108)
+	padHint.Position = UDim2.new(0, 15, 1, -500)
 	padHint.ZIndex = 13
 	padHint.Parent = modePad
 
 	-- floating toggle button: drag to move it, tap to turn the freecam on/off
-	local toggleButton = makeButton(hud, "ToggleButton", "CAM", UDim2.fromOffset(60, 56), UDim2.new(1, -88, 0, 74), Vector2.new(0, 0), 21)
+	local toggleButton = makeButton(hud, "ToggleButton", "CAM", UDim2.fromOffset(105, 110), UDim2.new(0, 1165, 0, 76), Vector2.new(0, 0), 21)
 	toggleButton.TextSize = 14
 	toggleButton.BackgroundTransparency = 0.15
 
@@ -1689,8 +1692,9 @@ buildTouchHud = function(parent)
 		if toggleMoved then
 			local viewport = Vector2.new(800, 450)
 			if Workspace.CurrentCamera then viewport = Workspace.CurrentCamera.ViewportSize end
-			local nx = clamp(toggleStartAbs.X + delta.X, 6, viewport.X - 66)
-			local ny = clamp(toggleStartAbs.Y + delta.Y, 44, viewport.Y - 62)
+			local size = toggleButton.AbsoluteSize
+			local nx = clamp(toggleStartAbs.X + delta.X, 6, math.max(6, viewport.X - size.X - 6))
+			local ny = clamp(toggleStartAbs.Y + delta.Y, 44, math.max(44, viewport.Y - size.Y - 6))
 			toggleButton.Position = UDim2.fromOffset(nx, ny)
 		end
 	end)
