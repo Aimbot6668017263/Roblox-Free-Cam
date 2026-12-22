@@ -2008,7 +2008,8 @@ local function StepFreecam(dt)
 		cameraRot = cameraRot + Vector3.new(-Virtual.look.Y * TOUCH_LOOK_SENSITIVITY, -Virtual.look.X * TOUCH_LOOK_SENSITIVITY, 0)
 		Virtual.look = Vector2.new(0, 0)
 	end
-	cameraRot = Vector3.new(wrapAngle(cameraRot.x), wrapAngle(cameraRot.y), wrapAngle(cameraRot.z))
+	local maxPitch = math.rad(80)
+	cameraRot = Vector3.new(clamp(cameraRot.x, -maxPitch, maxPitch), wrapAngle(cameraRot.y), wrapAngle(cameraRot.z))
 	local movementCameraLocal = Vector3.new(movement.X, movement.Y, -movement.Z)
 	local cameraCFrame = CFrame.new(cameraPos)*CFrame.fromOrientation(cameraRot.x, cameraRot.y, cameraRot.z)*CFrame.new(movementCameraLocal*Constants.Movement.Gain*dt)
 
